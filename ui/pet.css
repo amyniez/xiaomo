@@ -1,0 +1,194 @@
+:root {
+  --ink: #22252b;
+  --amber: #e0a15f;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+}
+
+body.dragging {
+  cursor: grabbing;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+}
+
+#lean {
+  position: absolute;
+  inset: 0;
+  transform: translateX(0) rotate(0deg);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+#breathe {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  animation: breathe 4.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.004, 1.009);
+  }
+}
+
+body.sleeping #breathe {
+  animation-duration: 6.5s;
+  opacity: 0.96;
+}
+
+body.paused #breathe {
+  animation-play-state: paused;
+}
+
+.frame {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 10px 18px rgba(15, 17, 21, 0.24));
+}
+
+.frame.on {
+  opacity: 1;
+}
+
+#keys,
+#zzz {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.keycap {
+  position: absolute;
+  min-width: 18px;
+  padding: 3px 7px;
+  border-radius: 7px;
+  font: 600 11px/1.25 "Segoe UI", system-ui, sans-serif;
+  text-align: center;
+  color: #2a2e35;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.2), inset 0 -2px 0 rgba(0, 0, 0, 0.13);
+  transform: translate(-50%, 0);
+  animation: cap-pop 0.82s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes cap-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.75);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -26px) scale(0.94);
+  }
+}
+
+/* 画面键盘上被按到的那颗键亮一下 */
+.keyglow {
+  position: absolute;
+  width: 4.2%;
+  height: 3.2%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 252, 240, 0.98) 0%,
+    rgba(255, 240, 200, 0.95) 32%,
+    rgba(255, 214, 120, 0.85) 52%,
+    rgba(255, 205, 110, 0.28) 72%,
+    rgba(255, 205, 110, 0) 100%
+  );
+  animation: glow-fade 0.4s ease-out forwards;
+}
+
+@keyframes glow-fade {
+  0% {
+    opacity: 0.2;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.zzz {
+  position: absolute;
+  font: 700 17px/1 "Segoe UI", system-ui, sans-serif;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  animation: z-float 2.8s ease-out forwards;
+}
+
+@keyframes z-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6) rotate(-6deg);
+  }
+  18% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(46px, -62px) scale(1.3) rotate(8deg);
+  }
+}
+
+#hint {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: rgba(34, 37, 43, 0.62);
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(4px);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+body.preview {
+  background: radial-gradient(circle at 30% 20%, #dfe7ef 0%, #c9d3de 48%, #b8c3d0 100%);
+}
+
+body.preview #hint {
+  display: block;
+}

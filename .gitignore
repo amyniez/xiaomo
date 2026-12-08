@@ -1,0 +1,55 @@
+# ---------------- 内部备份 / 历史素材（不进仓库） ----------------
+assets/_backup*/
+assets/raw*/
+assets/sprites*/
+assets/day_bak/
+assets/night_bak/
+assets/_old-3d/
+assets/hands.json
+assets/*/patch_mouse*.png
+
+# ---------------- 打包产物 ----------------
+release/
+*.zip
+
+# ---------------- 别人仓库的参考副本（只在本机查阅，不随仓库分发） ----------------
+ref/
+
+# ---------------- 文档：只放行 README 里真正引用的几张图 ----------------
+docs/*
+!docs/screenshot-day.png
+!docs/screenshot-night.png
+!docs/preview.png
+!docs/exit-preview.png
+!docs/settings.png
+!docs/accessories-preview.png
+!docs/current-build.png
+
+# ---------------- 主程序的历史备份 ----------------
+runner/pet.ps1.*
+runner/pet_*.ps1
+
+# ---------------- Tauri / Rust ----------------
+target/
+src-tauri/target/
+**/gen/
+
+# ---------------- 调试产物 ----------------
+*.log
+*.tmp
+tools/*.png
+tools/dbg*
+tools/shot*
+tools/pet_*.ps1
+tools/fix-*.py
+tools/_*.py
+tools/_*.ps1
+tools/ux_test.ps1
+tools/tmp_*.html
+tools/harness.html
+tools/pet.css
+
+# ---------------- 系统 ----------------
+Thumbs.db
+desktop.ini
+.DS_Store
