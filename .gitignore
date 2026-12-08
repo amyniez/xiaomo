@@ -23,6 +23,7 @@ docs/*
 !docs/exit-preview.png
 !docs/settings.png
 !docs/current-build.png
+!docs/demo.gif
 
 # ---------------- 主程序的历史备份 ----------------
 runner/pet.ps1.*
