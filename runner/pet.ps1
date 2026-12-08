@@ -1268,7 +1268,7 @@ function Set-AutoStart([bool]$on) {
             $sc.Arguments = Get-AutoStartCommand
             $sc.WorkingDirectory = $script:Root
             $sc.WindowStyle = 7          # 最小化，配合 -WindowStyle Hidden 完全不闪窗
-            $ico = Join-Path $script:Root 'src-tauri\icons\icon.ico'
+            $ico = Join-Path $script:Root 'src-tauri\icons\xiaomo.ico'
             if (Test-Path -LiteralPath $ico) { $sc.IconLocation = "$ico,0" }
             $sc.Save()
         } elseif (Test-Path -LiteralPath $lnk) {
@@ -1550,7 +1550,7 @@ $win.Add_Closed({
 # 托盘图标
 $script:Tray = New-Object System.Windows.Forms.NotifyIcon
 try {
-    $script:Tray.Icon = New-Object System.Drawing.Icon((Join-Path $script:Root 'src-tauri\icons\icon.ico'))
+    $script:Tray.Icon = New-Object System.Drawing.Icon((Join-Path $script:Root 'src-tauri\icons\xiaomo.ico'))
 } catch {
     $script:Tray.Icon = [System.Drawing.SystemIcons]::Application
 }
