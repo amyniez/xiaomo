@@ -24,8 +24,6 @@
 
 ![四态 × 昼夜预览](docs/preview.png)
 
-![灯与人物的细节](docs/accessories-preview.png)
-
 ## 下班离场
 
 点右键菜单「退出」（或托盘「退出」）不再直接关窗，而是走一段离场：
