@@ -41,15 +41,48 @@
 
 ![离场六帧](docs/exit-preview.png)
 
-## 两种运行方式
+## 安装到自己的电脑
 
-### 一、免安装版（现在就可用，推荐先试）
+不用装任何开发环境，Windows 10 / 11 自带的东西就够了（.NET Framework 4.7.2+ / WPF）。不需要 Node、Rust、Python，也不需要管理员权限。
 
-只依赖系统自带的 .NET Framework / WPF，不需要装 Rust、Node 或任何运行时。
+**第 1 步：下载**
 
-1. 双击 `运行小墨.bat`（黑窗一闪即隐，宠物出现在屏幕右下角）。
-2. 想把图标放到桌面：右键 `创建桌面快捷方式.ps1` → 使用 PowerShell 运行，桌面会出现「小墨桌宠」快捷方式。
-3. 想让开机自动出现：右键菜单 →「设置…」→ 勾选「开机自启动」。它会在启动文件夹里生成 `小墨.lnk` 快捷方式（不再写注册表，旧版写坏的 `HKCU\...\Run\MOPET` 空值会被顺手清掉），随时可以勾掉取消。
+打开仓库页 → 绿色 `Code` 按钮 → `Download ZIP`（约 70 MB，素材占大头）。会用 git 的话也可以 `git clone https://github.com/amyniez/xiaomo.git`。
+
+**第 2 步：解压到固定位置**
+
+解压出来的目录建议挪到长期存放的地方，例如 `D:\Apps\小墨`。
+
+> 别放桌面、别留在「下载」或临时目录。开机自启记的是这个**绝对路径**，以后改名或挪位置，自启就会失效（设置里会显示成未开启，重新勾一次即可）。
+
+**第 3 步：启动**
+
+双击 `运行小墨.bat`。会有一个黑窗口一闪而过——正常，它在拉起界面；随后宠物出现在屏幕右下角，透明背景、不占任务栏。
+
+**第 4 步：按需要收尾**
+
+| 想做的事 | 操作 |
+| --- | --- |
+| 要一个桌面图标 | 右键 `创建桌面快捷方式.ps1` →「使用 PowerShell 运行」，桌面会出现「小墨桌宠」 |
+| 开机自动出现 | 右键宠物 →「设置…」→ 勾选「开机自启动」（在启动文件夹生成 `小墨.lnk`，随时可勾掉） |
+| 换电脑 / 挪了文件夹 | 重新双击 `运行小墨.bat`，再进设置勾一次自启 |
+
+**第一次运行最常见的两个提示**
+
+- 蓝框「Windows 已保护你的电脑」：点「更多信息」→「仍要运行」。脚本没有代码签名，杀软和 SmartScreen 会对未签名脚本提示，不是报毒。
+- 红字「无法加载文件 … 因为在此系统上禁止运行脚本」：说明你是直接右键运行了 `.ps1`。改用双击 `运行小墨.bat`（它已带 `-ExecutionPolicy Bypass`），或先执行一次：
+  ```
+  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+  ```
+
+**卸载**
+
+1. 右键宠物 →「退出」；
+2. 进「设置…」取消「开机自启动」，或手动删掉 `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\小墨.lnk`；
+3. 删除程序文件夹；
+4. 想连配置一起清干净，再删 `%APPDATA%\local.mopet.app\settings.json`。
+
+## 使用
 
 **右键菜单**（与一二布布的操作一致）
 
@@ -132,28 +165,6 @@
 
 连续快速打字（键间隔 ≤ 0.3 秒）满 3 秒，太阳穴位置开始冒汗珠：一颗大的顺着脸侧往下滑、边滑边淡出（1.4 秒），同时上方再补一颗小的；汗珠是半透明浅蓝 + 极浅冷白描边（`#A9E0F4` / 半透明白），跟一二布布 `bearScene.ts` 里那颗 Path2D 汗珠同一个配色思路，只是这里用 WPF 的 `Ellipse` + 动画实现。停手超过 0.3 秒就重新计时，不会一直挂着汗。
 
-### 二、Tauri 源码版（要自己编译）
-
-
-和原项目同技术栈：Tauri v2 + Rust 后端 + 纯 HTML/CSS/JS 前端。**没有 npm 依赖**——前端就是 `ui/` 里的三个静态页，Tauri 直接 `frontendDist` 指过去，所以只需要 Rust 工具链。
-
-前置：
-
-1. [Rust](https://rustup.rs/)（stable，MSVC toolchain）
-2. Visual Studio Build Tools，勾选「使用 C++ 的桌面开发」
-3. WebView2 Runtime（Win10/11 一般自带）
-
-运行与打包：
-
-```
-cd src-tauri
-cargo run                 # 开发调试，直接弹出宠物
-cargo install tauri-cli --version "^2"
-cargo tauri build         # 产出 NSIS 安装包，在 src-tauri/target/release/bundle/
-```
-
-Tauri 版和免安装版共用同一套素材、同一套菜单与设置结构：右键菜单同样是「设置… / 隐藏桌宠 / 暂停键鼠响应 / 开启鼠标穿透 / 重置位置 / 退出」，设置面板同样只有「尺寸 25–150% / 始终置顶 / 开机自启动 / 按键投影」这几项（`ui/menu.html`、`ui/settings.html`），差别只是这里用 WebView 渲染、少了 npm 构建。配置落在 `%APPDATA%\local.mopet.app\settings.json`。
-
 ## 目录结构
 
 ```
@@ -161,16 +172,8 @@ mopet/
 ├─ 运行小墨.bat                 免安装版启动脚本
 ├─ 创建桌面快捷方式.ps1          在桌面生成「小墨桌宠」快捷方式
 ├─ runner/pet.ps1              免安装版全部逻辑（WPF 单文件，约 1900 行）
-├─ ui/                         Tauri 前端：index / menu / settings
-│  ├─ index.html  pet.css  pet.js
-│  ├─ menu.html   右键菜单
-│  ├─ settings.html  设置面板
-│  └─ assets/                 与顶层 assets 同一批图（frontendDist 只打包 ui/）
-├─ src-tauri/                  Rust 后端
-│  ├─ src/main.rs              窗口/托盘/键鼠监听/设置持久化
-│  ├─ tauri.conf.json          frontendDist 指向 ../ui
-│  ├─ capabilities/default.json
-│  └─ icons/                   png + ico（已生成）
+├─ ui/                         旧版 Tauri 前端源码（保留备查，当前不维护）
+├─ src-tauri/                  旧版 Rust 后端源码（同上）
 ├─ assets/                     素材（透明 PNG，1400×1250）
 │  ├─ day/    idle · typing · typing_l · typing_r · tea · sleep（+ 手部贴片 patch_l/r）
 │  ├─ night/  同上，另加 lamp.png（伸手开灯）
@@ -189,23 +192,25 @@ mopet/
 ## 换成你自己的形象
 
 1. 准备两套透明背景 PNG（同一角色、同一视角、同一构图，只是动作不同）：白天 4 张 `idle / typing / tea / sleep`，夜晚同样的 4 张再额外加 `lamp`（伸手开灯）。
-2. 分别放进 `assets/day/` 与 `assets/night/`，再复制一份到 `ui/assets/day|night/`；跑 `tools/make-icons.ps1` 重生成图标（输入是 `assets/icon.png`，需为透明头像）。
-3. 免安装版无需改代码；Tauri 版同样只要替换文件。
-4. 想改行为节奏：免安装版在 `runner/pet.ps1` 顶部的计时器与 `Set-PetState` 附近；Tauri 版在 `ui/pet.js` 顶部的 `CFG`（typingHold / teaAfter / teaGap / teaDuration / sleepAfter）。
-5. 想改昼夜分界点：免安装版改 `pet.ps1` 里的 `Test-NightTime`（默认 `18 -or < 7`）；Tauri 版改 `ui/pet.js` 里的 `isNightNow`。
-6. 开灯动作时长：免安装版 `Show-LampOn` 里的 `3.2` 秒；Tauri 版 `playLampOn` 里的 `3200` 毫秒。
+2. 分别放进 `assets/day/` 与 `assets/night/`；跑 `tools/make-icons.ps1` 重生成图标（输入是 `assets/icon.png`，需为透明头像；脚本会把新图标同步到托盘与快捷方式用的那份 ico）。
+3. 换完素材重启软件即可，不用改代码。
+4. 想改行为节奏：`runner/pet.ps1` 顶部的计时器与 `Set-PetState` 附近。
+5. 想改昼夜分界点：`pet.ps1` 里的 `Test-NightTime`（默认 `18 -or < 7`）。
+6. 开灯动作时长：`Show-LampOn` 里的 `3.2` 秒。
+7. 想改便利贴上的名字：`python tools/set-owner-name.py "你的名字"`，会重绘白天/夜间全部 12 帧；`--preview` 只出预览图，`--restore` 还原。
 
 ## 和原版 YIERBUBU 的差别
 
 - 角色与素材全部自制，五态场景（生态学书桌：地球仪、地形图、标本托盘、望远镜、生态缸）而不是单一形象。
 - 多一套昼夜皮肤 + 开灯动作：按本机时间自动在白天/夜晚两套场景间切换，入夜先自己伸手把台灯拧亮；原版只有单一形象。
-- 前端零构建：原项目要 `npm install`，这里不用 Node，只要 Rust。
-- 额外送一个免安装的 PowerShell/WPF 版本，没装 Rust 也能立刻跑。
-- 键鼠联动更轻量：`GetAsyncKeyState`/`GetCursorPos` 轮询，不依赖额外 crate；Tauri 版用 `device_query`。
+- 零构建：原项目要 `npm install` 再跑前端，这里下载解压、双击一个 bat 就能用。
+- 体积轻：只有素材和一份 PowerShell 脚本，没装 Rust、Node 也能立刻跑。
+- 键鼠联动更轻量：`GetAsyncKeyState` / `GetCursorPos` 轮询，不引入额外依赖。
 
 ## 已知限制
 
-- 免安装版是单进程 PowerShell 脚本，内存占用比原生 exe 高一些（约 60–90 MB），启动比 Tauri 版慢 1–2 秒。
-- 高 DPI 屏下（150% 及以上）免安装版已做 DPI 感知与物理像素定位，若你把窗口拖到另一块不同缩放的显示器，需要手动右键「重置位置」。
+- 单进程 PowerShell 脚本，内存占用比原生 exe 高一些（约 60–90 MB），冷启动约 2 秒。
+- 高 DPI 屏下（150% 及以上）已做 DPI 感知与物理像素定位，若你把窗口拖到另一块不同缩放的显示器，需要手动右键「重置位置」。
 - 原版设置里的「角色：一一 / 布布」切换没有照搬——小墨只有一个角色，昼夜风格由时间自动决定，不留半自动的手动开关。
-- Tauri 版源码在当前机器上没有 Rust 环境，未做编译验证；免安装版已实测运行、右键菜单（含设置/暂停/穿透/重置/退出）、拖动、托盘均正常。
+- 已在 Windows 11 上实测：启动、右键菜单（设置/暂停/穿透/重置/退出）、拖动、托盘、开机自启、离场动画均正常。
+- `ui/` 与 `src-tauri/` 是早期 Tauri 版本留下的源码，当前不作为分发方式，也不随免安装版的素材同步更新。
